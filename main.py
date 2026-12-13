@@ -1,7 +1,7 @@
 from src.aeroplane import Aeroplane
 from src.api import AbstractAPI, AeroplanesAPI
 from src.exceptions import APIError
-from src.file_manager import StorageError
+from src.file_manager import FileManager, StorageError
 from src.json_saver import JSONSaver
 from src.utils import filter_aeroplanes, get_aeroplanes_by_altitude, get_top_aeroplanes, sort_aeroplanes
 
@@ -12,8 +12,8 @@ MENU = """
 4. Топ по скорости
 5. Фильтр по странам регистрации
 6. Фильтр по высоте
-7. Просмотреть JSON
-8. Удалить запись из JSON
+7. Просмотреть сохранённые записи
+8. Удалить запись из хранилища
 9. Обновить данные текущей страны
 0. Выход"""
 
@@ -90,7 +90,7 @@ def select_planes(choice: str, planes: list[Aeroplane]) -> list[Aeroplane]:
     return planes
 
 
-def archive(storage: JSONSaver, delete: bool) -> None:
+def archive(storage: FileManager, delete: bool) -> None:
     """Просмотреть сохранённые записи или удалить выбранный самолёт."""
 
     records = storage.get_aeroplanes()
@@ -109,16 +109,16 @@ def archive(storage: JSONSaver, delete: bool) -> None:
 
     show([plane])
 
-    if input("Удалить эту запись из JSON? (да/нет): ").strip().casefold() == "да":
+    if input("Удалить эту запись из хранилища? (да/нет): ").strip().casefold() == "да":
         print("Запись удалена." if storage.delete_aeroplane(plane) else "Запись уже изменилась.")
 
 
 def load(
     api: AbstractAPI,
-    storage: JSONSaver,
+    storage: FileManager,
     country: str,
 ) -> list[Aeroplane]:
-    """Загрузить информацию о самолётах и сохранить её в JSON."""
+    """Загрузить информацию о самолётах и передать её в хранилище."""
 
     planes = Aeroplane.cast_to_object_list(api.get_aeroplanes(country))
 
@@ -152,8 +152,11 @@ def menu_choice(country: str, count: int) -> str:
 def user_interaction() -> None:
     """Организовать взаимодействие пользователя с программой."""
 
-    api = AeroplanesAPI()
-    storage = JSONSaver()
+    run_menu(AeroplanesAPI(), JSONSaver())
+
+
+def run_menu(api: AbstractAPI, storage: FileManager) -> None:
+    """Запустить меню с переданными источником данных и хранилищем."""
 
     country = ""
     planes: list[Aeroplane] = []

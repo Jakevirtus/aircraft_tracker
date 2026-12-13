@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 
 from src.aeroplane import Aeroplane
 
@@ -13,6 +14,10 @@ class FileManager(ABC):
     @abstractmethod
     def add_aeroplane(self, plane: Aeroplane) -> None:
         """Добавить или обновить самолёт."""
+
+    @abstractmethod
+    def add_many(self, planes: Iterable[Aeroplane]) -> None:
+        """Добавить или обновить несколько самолётов."""
 
     @abstractmethod
     def get_aeroplanes(self, country: str | None = None) -> list[Aeroplane]:
